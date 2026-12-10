@@ -69,13 +69,15 @@ cd frontend
 npm run build
 ```
 
-## Deploying from Git (Docker / Render)
+## Deploying from GitHub
 
+- **GitHub Actions CI & Container Registry:** Every push to `main` runs backend `pytest`, frontend `npm run build`, and publishes a unified Docker image to `ghcr.io/sudharsana03/manna:latest` via [.github/workflows/ci.yml](.github/workflows/ci.yml).
+- **GitHub Pages (Static Frontend):** GitHub Pages hosts static HTML/CSS/JS only (it cannot execute Python FastAPI or PostgreSQL). To serve the frontend from GitHub Pages, deploy the backend (e.g. via Docker/Render), set repository variable `VITE_API_BASE_URL` in **Settings → Secrets and variables → Actions → Variables**, add `https://sudharsana03.github.io` to `CORS_ORIGINS` on the backend, enable **Settings → Pages → Source: GitHub Actions**, and run the **Deploy Frontend to GitHub Pages** workflow ([.github/workflows/pages.yml](.github/workflows/pages.yml)).
 - **Docker (Unified Frontend + Backend on port `8000`):**
   ```bash
   docker build -t manna-app .
   docker run -p 8000:8000 -e DATABASE_URL=postgresql+psycopg://user:pass@host:5432/db -e SECRET_KEY=your-secret manna-app
   ```
-- **Render Blueprint:** Connect this repository on Render; [render.yaml](render.yaml) provisions the PostgreSQL database (`manna-db`) and unified web service (`manna-app`) automatically.
+- **Render Blueprint (Full-Stack Single Link from GitHub):** Connect `SUDHARSANA03/MANNA` on Render; [render.yaml](render.yaml) provisions PostgreSQL (`manna-db`) and the unified web service (`manna-app`) automatically.
 
 

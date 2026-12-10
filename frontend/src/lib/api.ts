@@ -11,6 +11,7 @@ import type {
   User,
 } from "../types";
 
+const API_ORIGIN = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/+$/, "");
 const TOKEN_KEY = "mana_auth_token";
 const USER_KEY = "mana_auth_user";
 
@@ -68,7 +69,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
   let res: Response;
   try {
-    res = await fetch(`/api/v1${path}`, { ...init, headers });
+    res = await fetch(`${API_ORIGIN}/api/v1${path}`, { ...init, headers });
   } catch {
     throw new ApiError("Network unreachable. Changes saved locally.", 0, true);
   }
@@ -102,7 +103,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 export async function downloadAuthenticatedFile(apiPath: string, fallbackFilename: string): Promise<void> {
   const token = getStoredToken();
-  const res = await fetch(`/api/v1${apiPath}`, {
+  const res = await fetch(`${API_ORIGIN}/api/v1${apiPath}`, {
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   });
   if (!res.ok) {
@@ -161,7 +162,7 @@ function buildQuery(params: Record<string, string | number | undefined>): string
 export const api = {
   async health(): Promise<boolean> {
     try {
-      const res = await fetch("/api/health");
+      const res = await fetch(`${API_ORIGIN}/api/health`);
       return res.ok;
     } catch {
       return false;
